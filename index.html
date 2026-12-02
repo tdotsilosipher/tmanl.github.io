@@ -3,14 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tman - Portfolio</title>
+    <title>Truman Leung</title>
     <style>
-        body {
+        html, body {
             margin: 0;
-            overflow: hidden;
+            padding: 0;
             background-color: #0f172a;
-            font-family: system-ui, -apple-system, sans-serif;
-            color: #f8fafc;
+            background-attachment: fixed;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 18px;
+            color: #ffffff;
+            overflow-x: hidden;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            display: none;
         }
 
         canvas {
@@ -18,40 +28,196 @@
             top: 0;
             left: 0;
             z-index: 0;
+            pointer-events: none;
         }
 
-        .name-container {
+        .content-wrapper {
             position: relative;
             z-index: 1;
-            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .name-container {
+            min-height: 92vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            pointer-events: none;
             text-align: center;
+            padding: 0 24px;
         }
 
         h1 {
-            font-size: 6rem;
+            font-size: clamp(4.25rem, 10vw, 7.5rem);
             margin: 0;
             letter-spacing: -2px;
-            background: linear-gradient(to right, #38bdf8, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #ffffff;
             text-shadow: 0 10px 30px rgba(56, 189, 248, 0.3);
         }
 
-        p {
-            font-size: 1.2rem;
+        .subtitle {
+            font-size: clamp(1.35rem, 2.5vw, 1.75rem);
             color: #94a3b8;
-            margin-top: 1rem;
+            margin-top: 1.1rem;
             animation: pulse 2s infinite;
+        }
+
+        .scroll-hint {
+            margin-top: 3.25rem;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #64748b;
         }
 
         @keyframes pulse {
             0%, 100% { opacity: 0.6; }
             50% { opacity: 1; }
+        }
+
+        /* Portfolio Container */
+        .portfolio-container {
+            width: 100%;
+            max-width: 920px;
+            padding: 6rem 1.75rem 6rem;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 2.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-label {
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #94a3b8;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            padding-bottom: 0.7rem;
+            margin-top: 0;
+            margin-bottom: 1.65rem;
+        }
+
+        /* Summary Bio & Contact */
+        .bio-text {
+            font-size: 1.25rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+            margin: 0 0 1.75rem 0;
+        }
+
+        .contact-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+        }
+
+        .contact-btn {
+            display: inline-block;
+            padding: 0.75rem 1.3rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .contact-btn.primary {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #ffffff;
+        }
+
+        .contact-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .contact-btn.primary:hover {
+            background: #e2e8f0;
+        }
+
+        /* Entries (Projects & Experience) */
+        .entry {
+            padding-bottom: 1.65rem;
+            margin-bottom: 1.65rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .entry:last-child {
+            padding-bottom: 0;
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .entry-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .entry-title a {
+            color: #94a3b8;
+            font-size: 1.05rem;
+            font-weight: normal;
+            text-decoration: none;
+            margin-left: 0.45rem;
+        }
+
+        .entry-title a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        .entry-meta {
+            font-size: 1.05rem;
+            color: #94a3b8;
+        }
+
+        .entry-sub {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            font-style: italic;
+            margin-top: 0.3rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .entry ul {
+            margin: 0.45rem 0 0 1.35rem;
+            padding: 0;
+            color: #e2e8f0;
+            font-size: 1.12rem;
+            line-height: 1.6;
+        }
+
+        .entry li {
+            margin-bottom: 0.5rem;
         }
     </style>
 
@@ -66,16 +232,79 @@
 </head>
 <body>
 
-    <div class="name-container">
-        <h1>Tman</h1>
-        <p>Scroll, Zoom, or Click to roll the D20</p>
-    </div>
+    <div class="content-wrapper">
+        <!-- HERO -->
+        <div class="name-container">
+            <h1>Truman Leung</h1>
+            <p class="subtitle">Aspiring Backend Software Engineer</p>
+            <div class="scroll-hint">Scroll to Explore</div>
+        </div>
 
+        <main class="portfolio-container">
+
+            <!-- 1. SUMMARY BIO & CONTACT -->
+            <section class="card">
+                <h2 class="section-label">Summary &amp; Contact</h2>
+                <p class="bio-text">
+                    Backend and data engineer focused on Python APIs, distributed pipelines, and applied optimization. Currently building high-throughput data systems and microservices at CLP Power HK, with a B.A. in Computer Science from Rutgers University and open to US relocation.
+                </p>
+                <div class="contact-bar">
+                    <a href="mailto:tman.leung08@gmail.com" class="contact-btn primary">tman.leung08@gmail.com</a>
+                    <a href="https://github.com/tdotsilosipher" target="_blank" rel="noopener noreferrer" class="contact-btn">GitHub</a>
+                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="contact-btn">LinkedIn</a>
+                    <a href="tel:+18484689421" class="contact-btn">+1 (848) 468-9421</a>
+                </div>
+            </section>
+
+            <!-- 2. PROJECTS -->
+            <section class="card">
+                <h2 class="section-label">Projects</h2>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <h3 class="entry-title">Scry the Spire <a href="https://github.com/tdotsilosipher" target="_blank" rel="noopener noreferrer">[GitHub]</a></h3>
+                        <span class="entry-meta">Oct 2026</span>
+                    </div>
+                    <div class="entry-sub">
+                        <span>Python, FastAPI, SQLAlchemy, SQLite, Pydantic, React</span>
+                    </div>
+                    <ul>
+                        <li>Architected a full-stack FastAPI backend and React frontend with Pydantic validation and normalized SQLite storage via SQLAlchemy to turn unstructured match data into win-rate analytics.</li>
+                    </ul>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-header">
+                        <h3 class="entry-title">RUBooked</h3>
+                        <span class="entry-meta">Nov 2024</span>
+                    </div>
+                    <div class="entry-sub">
+                        <span>Java, React.js, MongoDB, Mapbox</span>
+                    </div>
+                    <ul>
+                        <li>Built a full-stack room availability and booking application using Java, React.js, MongoDB, and Mapbox geospatial features.</li>
+                    </ul>
+                </div>
+            </section>
+            <!-- 3. HOBBIES -->
+            <section class="card">
+                <h2 class="section-label">Hobbies</h2>
+                <p class="hobby-text">
+                    Lover of D&D, fantasy, video games and cool math rocks.
+                </p>
+            </section>
+
+        </main>
+    </div>
+        </main>
+    </div>
     <script type="module">
         import * as THREE from 'three';
         import * as CANNON from 'cannon-es';
 
-        // 1. Scene Setup
+        // ==========================================
+        // 1. SCENE & LIGHTING SETUP
+        // ==========================================
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.set(0, 0, 8);
@@ -84,78 +313,52 @@
         const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.enabled = false;
         document.body.prepend(renderer.domElement);
 
-        // Lighting
         scene.add(new THREE.AmbientLight(0xffffff, 0.6));
         const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
         dirLight.position.set(5, 10, 7);
-        dirLight.castShadow = true;
+        dirLight.castShadow = false;
         scene.add(dirLight);
 
-        // 2. D20 Visuals & Geometry
-        const diceGroup = new THREE.Group();
-        const icoGeo = new THREE.IcosahedronGeometry(1.2, 0);
-        const redMat = new THREE.MeshStandardMaterial({ 
-            color: 0xe63946,
-            flatShading: true,
-            roughness: 0.4,
-            metalness: 0.1
-        });
-        const diceMesh = new THREE.Mesh(icoGeo, redMat);
-        diceMesh.castShadow = true;
-        diceGroup.add(diceMesh);
-
-        // 3. D20 Physics Setup (FOOLPROOF EXTRACTION)
+        // ==========================================
+        // 2. PHYSICS WORLD & MATERIALS
+        // ==========================================
         const world = new CANNON.World();
-        world.gravity.set(0, -9.82, 0);
-
-        const diceMat = new CANNON.Material('dice');
-        const wallMat = new CANNON.Material('wall');
-        world.addContactMaterial(new CANNON.ContactMaterial(diceMat, wallMat, { friction: 0.3, restitution: 0.5 }));
-
-        // Force non-indexed geometry to guarantee attributes exist
-        const safeGeo = icoGeo.toNonIndexed();
-        const posAttr = safeGeo.attributes.position;
-
-        const cannonVerts = [];
-        const cannonFaces = [];
-
-        for (let i = 0; i < posAttr.count; i++) {
-            cannonVerts.push(new CANNON.Vec3(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i)));
-        }
+        world.gravity.set(0, 0, 0); // Low gravity
         
-        for (let i = 0; i < posAttr.count; i += 3) {
-            cannonFaces.push([i, i + 1, i + 2]);
-        }
+        world.broadphase = new CANNON.NaiveBroadphase();
+        world.solver.iterations = 10;
 
-        const diceShape = new CANNON.ConvexPolyhedron({
-            vertices: cannonVerts,
-            faces: cannonFaces
-        });
+        const physicsDiceMat = new CANNON.Material('dice');
+        const wallMat = new CANNON.Material('wall');
 
-        const diceBody = new CANNON.Body({ mass: 1, material: diceMat });
-        diceBody.addShape(diceShape);
-        diceBody.position.set(0, 3, 3);
-        world.addBody(diceBody);
+        world.addContactMaterial(new CANNON.ContactMaterial(physicsDiceMat, wallMat, { 
+            friction: 0.2, 
+            restitution: 0.65 // bounce
+        }));
 
-        // 4. Attach Numbers to D20 Faces (100% INDEX-FREE)
-        function createNumberTexture(num) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-            
-            ctx.clearRect(0, 0, 256, 256);
-            ctx.fillStyle = '#ffffff';
+        world.addContactMaterial(new CANNON.ContactMaterial(physicsDiceMat, physicsDiceMat, { 
+            friction: 0.2, 
+            restitution: 0.5
+        }));
+
+        // ==========================================
+        // 3. SHARED ASSETS & ADAPTIVE TEXTURES
+        // ==========================================
+        const DICE_RADIUS = 0.8; 
+        const PHYSICS_RADIUS = DICE_RADIUS * 0.95; 
+
+        // Helper to draw numbers with a specific color
+        function drawNumber(ctx, num, color) {
+            ctx.fillStyle = color;
             ctx.font = 'bold 140px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            
             if (num === 6 || num === 9) {
                 ctx.fillText(num.toString(), 128, 110);
-                ctx.strokeStyle = '#ffffff';
+                ctx.strokeStyle = color;
                 ctx.lineWidth = 10;
                 ctx.beginPath();
                 ctx.moveTo(70, 180);
@@ -164,118 +367,269 @@
             } else {
                 ctx.fillText(num.toString(), 128, 128);
             }
-            
-            return new THREE.CanvasTexture(canvas);
         }
 
-        // Read directly from the safe, non-indexed position array
-        const safePosAttr = safeGeo.attributes.position;
+        // Pre-generate BOTH white and black number textures for maximum performance
+        const numberTexturesWhite = [];
+        const numberTexturesBlack = [];
 
-        for (let i = 0; i < 20; i++) {
-            // Every 3 vertices make one triangle face
-            const idxA = i * 3;
-            const idxB = i * 3 + 1;
-            const idxC = i * 3 + 2;
+        for (let i = 1; i <= 20; i++) {
+            // White text version (for dark dice)
+            const canvasW = document.createElement('canvas');
+            canvasW.width = 256; canvasW.height = 256;
+            drawNumber(canvasW.getContext('2d'), i, '#ffffff');
+            numberTexturesWhite.push(new THREE.CanvasTexture(canvasW));
 
-            const vA = new THREE.Vector3().fromBufferAttribute(safePosAttr, idxA);
-            const vB = new THREE.Vector3().fromBufferAttribute(safePosAttr, idxB);
-            const vC = new THREE.Vector3().fromBufferAttribute(safePosAttr, idxC);
+            // Black text version (for light dice)
+            const canvasB = document.createElement('canvas');
+            canvasB.width = 256; canvasB.height = 256;
+            drawNumber(canvasB.getContext('2d'), i, '#000000');
+            numberTexturesBlack.push(new THREE.CanvasTexture(canvasB));
+        }
 
-            const center = new THREE.Vector3().addVectors(vA, vB).add(vC).divideScalar(3);
+        // Visual Geometry (Still looks like a D20)
+        const sharedIcoGeo = new THREE.IcosahedronGeometry(DICE_RADIUS, 0);
+        const sharedSafeGeo = sharedIcoGeo.toNonIndexed();
+        const sharedPosAttr = sharedSafeGeo.attributes.position;
+
+        // ==========================================
+        // 4. DICE FACTORY FUNCTION
+        // ==========================================
+        function createDice(x, y, z, colorHex) {
+            const diceGroup = new THREE.Group();
             
-            const edge1 = new THREE.Vector3().subVectors(vB, vA);
-            const edge2 = new THREE.Vector3().subVectors(vC, vA);
-            const normal = new THREE.Vector3().crossVectors(edge1, edge2).normalize();
+            const diceColor = new THREE.Color(colorHex);
+            const luminance = 0.299 * diceColor.r + 0.587 * diceColor.g + 0.114 * diceColor.b;
+            const texturesToUse = luminance < 0.5 ? numberTexturesWhite : numberTexturesBlack;
 
-            const textMat = new THREE.MeshBasicMaterial({ 
-                map: createNumberTexture(i + 1), 
-                transparent: true, 
-                depthWrite: false 
+            const diceVisualMat = new THREE.MeshStandardMaterial({ 
+                color: colorHex, flatShading: true, roughness: 0.4, metalness: (Math.random() * (0.8 - 0.0) + 0.1)
             });
-            const planeGeo = new THREE.PlaneGeometry(0.55, 0.55);
-            const textMesh = new THREE.Mesh(planeGeo, textMat);
+            const diceMesh = new THREE.Mesh(sharedIcoGeo, diceVisualMat);
+            diceMesh.castShadow = true;
+            diceGroup.add(diceMesh);
+
+            const diceShape = new CANNON.Sphere(PHYSICS_RADIUS);
+            const diceBody = new CANNON.Body({ mass: 1, material: physicsDiceMat });
+            diceBody.addShape(diceShape);
+            diceBody.position.set(x, y, z);
             
-            textMesh.position.copy(center).add(normal.clone().multiplyScalar(0.015));
+            diceBody.linearDamping = 0.35;
+            diceBody.angularDamping = 0.5;
             
-            const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
-            textMesh.quaternion.copy(quat);
+            diceBody.quaternion.setFromEuler(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+            diceBody.velocity.set(0, 0, 0);
             
-            diceGroup.add(textMesh);
+            world.addBody(diceBody);
+
+            for (let i = 0; i < 20; i++) {
+                const idxA = i * 3;
+                const idxB = i * 3 + 1;
+                const idxC = i * 3 + 2;
+
+                const vA = new THREE.Vector3().fromBufferAttribute(sharedPosAttr, idxA);
+                const vB = new THREE.Vector3().fromBufferAttribute(sharedPosAttr, idxB);
+                const vC = new THREE.Vector3().fromBufferAttribute(sharedPosAttr, idxC);
+
+                const center = new THREE.Vector3().addVectors(vA, vB).add(vC).divideScalar(3);
+                const edge1 = new THREE.Vector3().subVectors(vB, vA);
+                const edge2 = new THREE.Vector3().subVectors(vC, vA);
+                const normal = new THREE.Vector3().crossVectors(edge1, edge2).normalize();
+
+                const textMat = new THREE.MeshBasicMaterial({ 
+                    map: texturesToUse[i], transparent: true, depthWrite: false 
+                });
+                const planeGeo = new THREE.PlaneGeometry(0.55, 0.55);
+                const textMesh = new THREE.Mesh(planeGeo, textMat);
+                
+                textMesh.position.copy(center).add(normal.clone().multiplyScalar(0.015));
+                const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+                textMesh.quaternion.copy(quat);
+                
+                diceGroup.add(textMesh);
+            }
+
+            scene.add(diceGroup);
+            return { group: diceGroup, body: diceBody };
         }
 
-        scene.add(diceGroup);
+        // ==========================================
+        // 5. INSTANTIATE MULTIPLE DICE (Distributed Colors & Smooth Drop)
+        // ==========================================
+        const NUM_DICE = 15;
+        const dices = [];
 
-        // 5. Invisible Walls
+        const baseColors = [
+            0xe63946, 0x457b9d, 0x2a9d8f, 0x9b5de5,
+            0xf4a261, 0xe9c46a, 0xa8dadc, 0xf72585,
+            0x06d6a0, 0x4361ee, 0xff6b6b, 0x4cc9f0
+        ];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        const shuffledColors = shuffleArray([...baseColors]);
+
+        const vFOV = camera.fov * Math.PI / 180;
+        const spawnZDepth = 2; 
+        const distToSpawn = camera.position.z - spawnZDepth; 
+        const spawnScreenHeight = 2 * Math.tan(vFOV / 2) * distToSpawn;
+        const spawnScreenWidth = spawnScreenHeight * camera.aspect;
+
+        for (let i = 0; i < NUM_DICE; i++) {
+            const progress = NUM_DICE > 1 ? (i / (NUM_DICE - 1)) : 0.5;
+            const spawnX = (progress - 0.5) * (spawnScreenWidth * 0.7); 
+            const spawnY = 12 + (i * 0.1); 
+            const spawnZ = spawnZDepth + (Math.random() - 0.5) * 1.5; 
+            const assignedColor = shuffledColors[i % shuffledColors.length];
+            
+            dices.push(createDice(spawnX, spawnY, spawnZ, assignedColor));
+        }
+
+        // ==========================================
+        // 6. ANGLE-BASED TUNNEL WALL CONFIGURATION
+        // ==========================================
+        const WALL_ANGLE_DEGREES = -20;        
+        const FRONT_WALL_Z = 2;             
+        const BACK_WALL_Z = -5.0;             
+        const WALL_COLOR = 0x38bdf8;          
+        const WALL_OPACITY = 0.01;            
+        const FRONT_WALL_OPACITY = 0.00;      
+
         const walls = [];
-        const DICE_HALF_SIZE = 1.2; 
-        const WALL_PADDING = 0.5;   
+        const wallMeshes = [];
 
         function setupWalls() {
             walls.forEach(w => world.removeBody(w));
             walls.length = 0;
+            wallMeshes.forEach(m => scene.remove(m));
+            wallMeshes.length = 0;
             
             const vFOV = camera.fov * Math.PI / 180;
-            const height = 2 * Math.tan(vFOV / 2) * camera.position.z;
-            const width = height * camera.aspect;
+            const screenHeight = 2 * Math.tan(vFOV / 2) * camera.position.z;
+            const screenWidth = screenHeight * camera.aspect;
 
-            const leftX   = -width/2  + DICE_HALF_SIZE + WALL_PADDING;
-            const rightX  =  width/2  - DICE_HALF_SIZE - WALL_PADDING;
-            const topY    =  height/2 - DICE_HALF_SIZE - WALL_PADDING;
-            const bottomY = -height/2 + DICE_HALF_SIZE + WALL_PADDING;
+            const angleRad = WALL_ANGLE_DEGREES * (Math.PI / 180);
+            const tunnelDepth = FRONT_WALL_Z - BACK_WALL_Z;
+            const shrinkX = tunnelDepth * Math.tan(angleRad);
+            const shrinkY = tunnelDepth * Math.tan(angleRad);
             
-            const frontZ = 5; 
-            const backZ  = -5; 
+            const W_f = screenWidth;
+            const H_f = screenHeight;
+            const W_b = Math.max(0.1, W_f - (shrinkX * 2)); 
+            const H_b = Math.max(0.1, H_f - (shrinkY * 2));
+            const Z_f = FRONT_WALL_Z;
+            const Z_b = BACK_WALL_Z;
 
-            const addWall = (x, y, z, rx, ry, rz) => {
+            const createVisualWall = (v0, v1, v2, v3, opacity) => {
+                const geo = new THREE.BufferGeometry();
+                const vertices = new Float32Array([ ...v0, ...v1, ...v2, ...v0, ...v2, ...v3 ]);
+                geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+                geo.computeVertexNormals();
+                const mat = new THREE.MeshStandardMaterial({ color: WALL_COLOR, side: THREE.DoubleSide, transparent: true, opacity: opacity });
+                const mesh = new THREE.Mesh(geo, mat);
+                scene.add(mesh);
+                wallMeshes.push(mesh);
+            };
+
+            const createPhysicsWall = (normalVec, posVec) => {
                 const body = new CANNON.Body({ mass: 0, material: wallMat });
                 body.addShape(new CANNON.Plane());
-                body.position.set(x, y, z);
-                body.quaternion.setFromEuler(rx, ry, rz);
+                body.position.set(posVec.x, posVec.y, posVec.z);
+                const quat = new CANNON.Quaternion();
+                quat.setFromVectors(new CANNON.Vec3(0, 0, 1), normalVec);
+                body.quaternion.copy(quat);
                 world.addBody(body);
                 walls.push(body);
             };
 
-            addWall(leftX,   0, 0, 0,  Math.PI/2, 0);  
-            addWall(rightX,  0, 0, 0, -Math.PI/2, 0);  
-            addWall(0, topY,    0,  Math.PI/2, 0, 0);  
-            addWall(0, bottomY, 0, -Math.PI/2, 0, 0);  
-            
-            addWall(0, 0, frontZ, 0, Math.PI, 0);       
-            addWall(0, 0, backZ,  0, 0, 0);
+            // Left
+            createVisualWall([-W_f/2, H_f/2, Z_f], [-W_f/2, -H_f/2, Z_f], [-W_b/2, -H_b/2, Z_b], [-W_b/2, H_b/2, Z_b], WALL_OPACITY);
+            let ldx = (W_f - W_b)/2, ldz = Z_b - Z_f, llen = Math.sqrt(ldx*ldx + ldz*ldz);
+            createPhysicsWall(new CANNON.Vec3(-ldz/llen, 0, ldx/llen), new CANNON.Vec3((-W_f/2 - W_b/2)/2, 0, (Z_f + Z_b)/2));
+
+            // Right
+            createVisualWall([W_f/2, H_f/2, Z_f], [W_f/2, -H_f/2, Z_f], [W_b/2, -H_b/2, Z_b], [W_b/2, H_b/2, Z_b], WALL_OPACITY);
+            let rdx = (W_f - W_b)/2, rdz = Z_b - Z_f, rlen = Math.sqrt(rdx*rdx + rdz*rdz);
+            createPhysicsWall(new CANNON.Vec3(rdz/rlen, 0, rdx/rlen), new CANNON.Vec3((W_f/2 + W_b/2)/2, 0, (Z_f + Z_b)/2));
+
+            // Top
+            createVisualWall([-W_f/2, H_f/2, Z_f], [W_f/2, H_f/2, Z_f], [W_b/2, H_b/2, Z_b], [-W_b/2, H_b/2, Z_b], WALL_OPACITY);
+            let tdy = (H_f - H_b)/2, tdz = Z_b - Z_f, tlen = Math.sqrt(tdy*tdy + tdz*tdz);
+            createPhysicsWall(new CANNON.Vec3(0, tdz/tlen, -tdy/tlen), new CANNON.Vec3(0, (H_f/2 + H_b/2)/2, (Z_f + Z_b)/2));
+
+            // Bottom
+            createVisualWall([-W_f/2, -H_f/2, Z_f], [W_f/2, -H_f/2, Z_f], [W_b/2, -H_b/2, Z_b], [-W_b/2, -H_b/2, Z_b], WALL_OPACITY);
+            let bdy = (H_f - H_b)/2, bdz = Z_b - Z_f, blen = Math.sqrt(bdy*bdy + bdz*bdz);
+            createPhysicsWall(new CANNON.Vec3(0, -bdz/blen, bdy/blen), new CANNON.Vec3(0, (-H_f/2 - H_b/2)/2, (Z_f + Z_b)/2));
+
+            // Back
+            const backMesh = new THREE.Mesh(new THREE.PlaneGeometry(W_b, H_b), new THREE.MeshStandardMaterial({ color: WALL_COLOR, side: THREE.DoubleSide, transparent: true, opacity: WALL_OPACITY }));
+            backMesh.position.set(0, 0, Z_b); scene.add(backMesh); wallMeshes.push(backMesh);
+            const backBody = new CANNON.Body({ mass: 0, material: wallMat }); backBody.addShape(new CANNON.Plane()); backBody.position.set(0, 0, Z_b); world.addBody(backBody); walls.push(backBody);
+
+            // Front
+            const frontMesh = new THREE.Mesh(new THREE.PlaneGeometry(W_f, H_f), new THREE.MeshStandardMaterial({ color: WALL_COLOR, side: THREE.DoubleSide, transparent: true, opacity: FRONT_WALL_OPACITY }));
+            frontMesh.position.set(0, 0, Z_f); frontMesh.rotation.y = Math.PI; scene.add(frontMesh); wallMeshes.push(frontMesh);
+            const frontBody = new CANNON.Body({ mass: 0, material: wallMat }); frontBody.addShape(new CANNON.Plane()); frontBody.position.set(0, 0, Z_f); frontBody.quaternion.setFromEuler(0, Math.PI, 0); world.addBody(frontBody); walls.push(frontBody);
         }
         setupWalls();
 
-        // 6. Interactions
+        // ==========================================
+        // 7. INTERACTIONS (Zero-Gravity Optimized)
+        // ==========================================
         let lastScroll = window.scrollY;
         
         window.addEventListener('scroll', () => {
             const delta = window.scrollY - lastScroll;
             lastScroll = window.scrollY;
-            if (Math.abs(delta) > 10) {
-                diceBody.applyTorque(new CANNON.Vec3(delta * 1., delta * 1., 0));
-                diceBody.applyForce(new CANNON.Vec3(0, 0, -delta * 1), diceBody.position);
-                diceBody.wakeUp();
+            if (Math.abs(delta) > 5) {
+                dices.forEach(d => {
+                    d.body.applyTorque(new CANNON.Vec3(delta * 0.5, delta * 0.5, delta * 0.5));
+                    d.body.applyForce(new CANNON.Vec3(0, -delta * 0.2, 0), d.body.position);
+                    d.body.applyImpulse(new CANNON.Vec3(
+                        (Math.random() - 0.5) * 0.5, 
+                        (Math.random() - 0.5) * 0.5, 
+                        (Math.random() - 0.5) * 0.5
+                    ), d.body.position);
+                    d.body.wakeUp();
+                });
             }
-        });
+        }, { passive: true });
 
         window.addEventListener('wheel', (e) => {
-            const force = e.deltaY * 0.5;
-            diceBody.applyImpulse(new CANNON.Vec3(
-                (Math.random() - 0.5) * 10,
-                Math.abs(force) * 0.3,
-                force * 0.5
-            ), diceBody.position);
-            diceBody.applyTorque(new CANNON.Vec3(force * 2, force, 0));
-            diceBody.wakeUp();
+            const force = e.deltaY * 0.1;
+            dices.forEach(d => {
+                d.body.applyTorque(new CANNON.Vec3(force * 2.0, force * 2.0, force * 2.0));
+                d.body.applyImpulse(new CANNON.Vec3(
+                    (Math.random() - 0.5) * 3, 
+                    (Math.random() - 0.5) * 3, 
+                    (Math.random() - 0.5) * 3
+                ), d.body.position);
+                d.body.wakeUp();
+            });
         }, { passive: true });
 
         window.addEventListener('click', () => {
-            diceBody.applyImpulse(new CANNON.Vec3(
-                (Math.random() - 0.5) * 20,
-                10,
-                (Math.random() - 0.5) * 20
-            ), diceBody.position);
-            diceBody.wakeUp();
+            dices.forEach(d => {
+                d.body.applyTorque(new CANNON.Vec3(
+                    (Math.random() - 0.5) * 15,
+                    (Math.random() - 0.5) * 15,
+                    (Math.random() - 0.5) * 15
+                ));
+                
+                d.body.applyImpulse(new CANNON.Vec3(
+                    (Math.random() - 0.5) * 4, 
+                    (Math.random() - 0.5) * 4, 
+                    (Math.random() - 0.5) * 4
+                ), d.body.position);
+                
+                d.body.wakeUp();
+            });
         });
 
         let lastTouchDistance = 0;
@@ -296,49 +650,80 @@
                 if (lastTouchDistance > 0) {
                     const zoomDelta = currentDistance - lastTouchDistance;
                     if (Math.abs(zoomDelta) > 5) {
-                        diceBody.applyImpulse(new CANNON.Vec3(
-                            (Math.random() - 0.5) * 15,
-                            zoomDelta * 0.3,
-                            (Math.random() - 0.5) * 15
-                        ), diceBody.position);
-                        diceBody.applyTorque(new CANNON.Vec3(
-                            zoomDelta * 0.5,
-                            zoomDelta * 0.3,
-                            zoomDelta * 0.2
-                        ));
-                        diceBody.wakeUp();
+                        dices.forEach(d => {
+                            d.body.applyTorque(new CANNON.Vec3(
+                                zoomDelta * 1.5,
+                                zoomDelta * 1.5,
+                                zoomDelta * 1.5
+                            ));
+                            d.body.applyImpulse(new CANNON.Vec3(
+                                (Math.random() - 1.5) * 15, 
+                                (Math.random() - 1.5) * 15, 
+                                (Math.random() - 1.5) * 15
+                            ), d.body.position);
+                            d.body.wakeUp();
+                        });
                     }
                 }
                 lastTouchDistance = currentDistance;
             }
         }, { passive: true });
 
-        window.addEventListener('touchend', () => {
-            lastTouchDistance = 0;
+        window.addEventListener('touchend', () => { 
+            lastTouchDistance = 0; 
         }, { passive: true });
 
-        // 7. Animation Loop
+        // ==========================================
+        // 8. ANIMATION LOOP
+        // ==========================================
         const clock = new THREE.Clock();
+        const DRIFT_FORCE = 4.2;  // Increase for stronger linear drifting 
+        const DRIFT_TORQUE = 2; // Increase for continuous gentle spinning
+
         function animate() {
             requestAnimationFrame(animate);
             const delta = Math.min(clock.getDelta(), 0.1);
 
-            diceBody.applyForce(new CANNON.Vec3(
-                (Math.random() - 0.5) * 0.2,
-                0,
-                (Math.random() - 0.5) * 0.2
-            ), diceBody.position);
+            dices.forEach(d => {
+                if (isNaN(d.body.position.x)) {
+                    d.body.position.set(0, 5, 0);
+                    d.body.velocity.set(0, 0, 0);
+                    d.body.angularVelocity.set(0, 0, 0);
+                }
+
+                // Wake bodies up so Cannon-es doesn't put them to sleep when slow
+                d.body.wakeUp();
+
+                d.body.applyForce(
+                    new CANNON.Vec3(
+                        (Math.random() - 0.5) * DRIFT_FORCE,
+                        (Math.random() - 0.5) * DRIFT_FORCE,
+                        (Math.random() - 0.5) * DRIFT_FORCE
+                    ),
+                    d.body.position
+                );
+
+                d.body.applyTorque(
+                    new CANNON.Vec3(
+                        (Math.random() - 0.5) * DRIFT_TORQUE,
+                        (Math.random() - 0.5) * DRIFT_TORQUE,
+                        (Math.random() - 0.5) * DRIFT_TORQUE
+                    )
+                );
+            });
 
             world.step(1 / 60, delta, 3);
 
-            diceGroup.position.copy(diceBody.position);
-            diceGroup.quaternion.copy(diceBody.quaternion);
+            dices.forEach(d => {
+                d.group.position.copy(d.body.position);
+                d.group.quaternion.copy(d.body.quaternion);
+            });
 
             renderer.render(scene, camera);
         }
         animate();
 
-        // 8. Resize Handler
+        // 9. Resize Handler
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
