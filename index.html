@@ -334,31 +334,29 @@
         // 2. PHYSICS WORLD & MATERIALS
         // ==========================================
         const world = new CANNON.World();
-        world.gravity.set(0, 0, 0); // Low gravity
-        
+        world.gravity.set(0, 0, 0);
         world.broadphase = new CANNON.NaiveBroadphase();
         world.solver.iterations = 10;
 
         const physicsDiceMat = new CANNON.Material('dice');
         const wallMat = new CANNON.Material('wall');
 
-        world.addContactMaterial(new CANNON.ContactMaterial(physicsDiceMat, wallMat, { 
-            friction: 0.2, 
-            restitution: 0.65 // bounce
+        world.addContactMaterial(new CANNON.ContactMaterial(physicsDiceMat, wallMat, {
+            friction: 0.2,
+            restitution: 0.65
         }));
 
-        world.addContactMaterial(new CANNON.ContactMaterial(physicsDiceMat, physicsDiceMat, { 
-            friction: 0.2, 
+        world.addContactMaterial(new CANNON.ContactMaterial(physicsDiceMat, physicsDiceMat, {
+            friction: 0.2,
             restitution: 0.5
         }));
 
         // ==========================================
         // 3. SHARED ASSETS & ADAPTIVE TEXTURES
         // ==========================================
-        const DICE_RADIUS = 0.8; 
-        const PHYSICS_RADIUS = DICE_RADIUS * 0.95; 
+        const DICE_RADIUS = 0.8;
+        const PHYSICS_RADIUS = DICE_RADIUS * 0.95;
 
-        // Helper to draw numbers with a specific color
         function drawNumber(ctx, num, color) {
             ctx.fillStyle = color;
             ctx.font = 'bold 140px sans-serif';
@@ -377,25 +375,21 @@
             }
         }
 
-        // Pre-generate BOTH white and black number textures for maximum performance
         const numberTexturesWhite = [];
         const numberTexturesBlack = [];
 
         for (let i = 1; i <= 20; i++) {
-            // White text version (for dark dice)
             const canvasW = document.createElement('canvas');
             canvasW.width = 256; canvasW.height = 256;
             drawNumber(canvasW.getContext('2d'), i, '#ffffff');
             numberTexturesWhite.push(new THREE.CanvasTexture(canvasW));
 
-            // Black text version (for light dice)
             const canvasB = document.createElement('canvas');
             canvasB.width = 256; canvasB.height = 256;
             drawNumber(canvasB.getContext('2d'), i, '#000000');
             numberTexturesBlack.push(new THREE.CanvasTexture(canvasB));
         }
 
-        // Visual Geometry (Still looks like a D20)
         const sharedIcoGeo = new THREE.IcosahedronGeometry(DICE_RADIUS, 0);
         const sharedSafeGeo = sharedIcoGeo.toNonIndexed();
         const sharedPosAttr = sharedSafeGeo.attributes.position;
@@ -405,13 +399,16 @@
         // ==========================================
         function createDice(x, y, z, colorHex) {
             const diceGroup = new THREE.Group();
-            
+
             const diceColor = new THREE.Color(colorHex);
             const luminance = 0.299 * diceColor.r + 0.587 * diceColor.g + 0.114 * diceColor.b;
             const texturesToUse = luminance < 0.5 ? numberTexturesWhite : numberTexturesBlack;
 
-            const diceVisualMat = new THREE.MeshStandardMaterial({ 
-                color: colorHex, flatShading: true, roughness: 0.4, metalness: (Math.random() * (0.8 - 0.0) + 0.1)
+            const diceVisualMat = new THREE.MeshStandardMaterial({
+                color: colorHex,
+                flatShading: true,
+                roughness: 0.4,
+                metalness: (Math.random() * (0.8 - 0.0) + 0.1)
             });
             const diceMesh = new THREE.Mesh(sharedIcoGeo, diceVisualMat);
             diceMesh.castShadow = true;
@@ -421,13 +418,17 @@
             const diceBody = new CANNON.Body({ mass: 1, material: physicsDiceMat });
             diceBody.addShape(diceShape);
             diceBody.position.set(x, y, z);
-            
+
             diceBody.linearDamping = 0.35;
             diceBody.angularDamping = 0.5;
-            
-            diceBody.quaternion.setFromEuler(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+
+            diceBody.quaternion.setFromEuler(
+                Math.random() * Math.PI,
+                Math.random() * Math.PI,
+                Math.random() * Math.PI
+            );
             diceBody.velocity.set(0, 0, 0);
-            
+
             world.addBody(diceBody);
 
             for (let i = 0; i < 20; i++) {
@@ -444,25 +445,27 @@
                 const edge2 = new THREE.Vector3().subVectors(vC, vA);
                 const normal = new THREE.Vector3().crossVectors(edge1, edge2).normalize();
 
-                const textMat = new THREE.MeshBasicMaterial({ 
-                    map: texturesToUse[i], transparent: true, depthWrite: false 
+                const textMat = new THREE.MeshBasicMaterial({
+                    map: texturesToUse[i],
+                    transparent: true,
+                    depthWrite: false
                 });
                 const planeGeo = new THREE.PlaneGeometry(0.55, 0.55);
                 const textMesh = new THREE.Mesh(planeGeo, textMat);
-                
+
                 textMesh.position.copy(center).add(normal.clone().multiplyScalar(0.015));
                 const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
                 textMesh.quaternion.copy(quat);
-                
+
                 diceGroup.add(textMesh);
             }
 
             scene.add(diceGroup);
-            return { group: diceGroup, body: diceBody };
+            return { group: diceGroup, body: diceBody, impulseTimer: 0 };
         }
 
         // ==========================================
-        // 5. INSTANTIATE MULTIPLE DICE (Distributed Colors & Smooth Drop)
+        // 5. INSTANTIATE MULTIPLE DICE
         // ==========================================
         const NUM_DICE = 15;
         const dices = [];
@@ -483,30 +486,30 @@
         const shuffledColors = shuffleArray([...baseColors]);
 
         const vFOV = camera.fov * Math.PI / 180;
-        const spawnZDepth = 2; 
-        const distToSpawn = camera.position.z - spawnZDepth; 
+        const spawnZDepth = 2;
+        const distToSpawn = camera.position.z - spawnZDepth;
         const spawnScreenHeight = 2 * Math.tan(vFOV / 2) * distToSpawn;
         const spawnScreenWidth = spawnScreenHeight * camera.aspect;
 
         for (let i = 0; i < NUM_DICE; i++) {
             const progress = NUM_DICE > 1 ? (i / (NUM_DICE - 1)) : 0.5;
-            const spawnX = (progress - 0.5) * (spawnScreenWidth * 0.7); 
-            const spawnY = 12 + (i * 0.1); 
-            const spawnZ = spawnZDepth + (Math.random() - 0.5) * 1.5; 
+            const spawnX = (progress - 0.5) * (spawnScreenWidth * 0.7);
+            const spawnY = 6 + (i % 3) * 1.2;
+            const spawnZ = spawnZDepth + (Math.random() - 0.5) * 1.5;
             const assignedColor = shuffledColors[i % shuffledColors.length];
-            
+
             dices.push(createDice(spawnX, spawnY, spawnZ, assignedColor));
         }
 
         // ==========================================
-        // 6. ANGLE-BASED TUNNEL WALL CONFIGURATION
+        // 6. TUNNEL WALL CONFIGURATION
         // ==========================================
-        const WALL_ANGLE_DEGREES = -20;        
-        const FRONT_WALL_Z = 2;             
-        const BACK_WALL_Z = -5.0;             
-        const WALL_COLOR = 0x38bdf8;          
-        const WALL_OPACITY = 0.01;            
-        const FRONT_WALL_OPACITY = 0.00;      
+        const WALL_ANGLE_DEGREES = 10;
+        const FRONT_WALL_Z = 2.5;
+        const BACK_WALL_Z = -5.0;
+        const WALL_COLOR = 0x38bdf8;
+        const WALL_OPACITY = 0.01;
+        const FRONT_WALL_OPACITY = 0.00;
 
         const walls = [];
         const wallMeshes = [];
@@ -516,93 +519,125 @@
             walls.length = 0;
             wallMeshes.forEach(m => scene.remove(m));
             wallMeshes.length = 0;
-            
-            const vFOV = camera.fov * Math.PI / 180;
-            const screenHeight = 2 * Math.tan(vFOV / 2) * camera.position.z;
+
+            const fov = camera.fov * Math.PI / 180;
+            const screenHeight = 2 * Math.tan(fov / 2) * camera.position.z;
             const screenWidth = screenHeight * camera.aspect;
 
             const angleRad = WALL_ANGLE_DEGREES * (Math.PI / 180);
             const tunnelDepth = FRONT_WALL_Z - BACK_WALL_Z;
             const shrinkX = tunnelDepth * Math.tan(angleRad);
             const shrinkY = tunnelDepth * Math.tan(angleRad);
-            
+
             const W_f = screenWidth;
             const H_f = screenHeight;
-            const W_b = Math.max(0.1, W_f - (shrinkX * 2)); 
-            const H_b = Math.max(0.1, H_f - (shrinkY * 2));
+            const W_b = Math.max(2.0, W_f - (shrinkX * 2));
+            const H_b = Math.max(2.0, H_f - (shrinkY * 2));
             const Z_f = FRONT_WALL_Z;
             const Z_b = BACK_WALL_Z;
 
             const createVisualWall = (v0, v1, v2, v3, opacity) => {
                 const geo = new THREE.BufferGeometry();
-                const vertices = new Float32Array([ ...v0, ...v1, ...v2, ...v0, ...v2, ...v3 ]);
+                const vertices = new Float32Array([...v0, ...v1, ...v2, ...v0, ...v2, ...v3]);
                 geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
                 geo.computeVertexNormals();
-                const mat = new THREE.MeshStandardMaterial({ color: WALL_COLOR, side: THREE.DoubleSide, transparent: true, opacity: opacity });
+                const mat = new THREE.MeshStandardMaterial({
+                    color: WALL_COLOR,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity
+                });
                 const mesh = new THREE.Mesh(geo, mat);
                 scene.add(mesh);
                 wallMeshes.push(mesh);
             };
 
-            const createPhysicsWall = (normalVec, posVec) => {
+            const createPhysicsWallWithEuler = (euler, posVec) => {
                 const body = new CANNON.Body({ mass: 0, material: wallMat });
                 body.addShape(new CANNON.Plane());
                 body.position.set(posVec.x, posVec.y, posVec.z);
-                const quat = new CANNON.Quaternion();
-                quat.setFromVectors(new CANNON.Vec3(0, 0, 1), normalVec);
-                body.quaternion.copy(quat);
+                body.quaternion.setFromEuler(euler.x, euler.y, euler.z);
                 world.addBody(body);
                 walls.push(body);
             };
 
-            // Left
+            const taperAngle = Math.atan2((W_f - W_b) / 2, Z_f - Z_b);
+
+            // Left wall
             createVisualWall([-W_f/2, H_f/2, Z_f], [-W_f/2, -H_f/2, Z_f], [-W_b/2, -H_b/2, Z_b], [-W_b/2, H_b/2, Z_b], WALL_OPACITY);
-            let ldx = (W_f - W_b)/2, ldz = Z_b - Z_f, llen = Math.sqrt(ldx*ldx + ldz*ldz);
-            createPhysicsWall(new CANNON.Vec3(-ldz/llen, 0, ldx/llen), new CANNON.Vec3((-W_f/2 - W_b/2)/2, 0, (Z_f + Z_b)/2));
+            createPhysicsWallWithEuler(
+                { x: 0, y: Math.PI / 2 - taperAngle, z: 0 },
+                new CANNON.Vec3((-W_f / 2 - W_b / 2) / 2, 0, (Z_f + Z_b) / 2)
+            );
 
-            // Right
+            // Right wall
             createVisualWall([W_f/2, H_f/2, Z_f], [W_f/2, -H_f/2, Z_f], [W_b/2, -H_b/2, Z_b], [W_b/2, H_b/2, Z_b], WALL_OPACITY);
-            let rdx = (W_f - W_b)/2, rdz = Z_b - Z_f, rlen = Math.sqrt(rdx*rdx + rdz*rdz);
-            createPhysicsWall(new CANNON.Vec3(rdz/rlen, 0, rdx/rlen), new CANNON.Vec3((W_f/2 + W_b/2)/2, 0, (Z_f + Z_b)/2));
+            createPhysicsWallWithEuler(
+                { x: 0, y: -Math.PI / 2 + taperAngle, z: 0 },
+                new CANNON.Vec3((W_f / 2 + W_b / 2) / 2, 0, (Z_f + Z_b) / 2)
+            );
 
-            // Top
+            // Top wall
             createVisualWall([-W_f/2, H_f/2, Z_f], [W_f/2, H_f/2, Z_f], [W_b/2, H_b/2, Z_b], [-W_b/2, H_b/2, Z_b], WALL_OPACITY);
-            let tdy = (H_f - H_b)/2, tdz = Z_b - Z_f, tlen = Math.sqrt(tdy*tdy + tdz*tdz);
-            createPhysicsWall(new CANNON.Vec3(0, tdz/tlen, -tdy/tlen), new CANNON.Vec3(0, (H_f/2 + H_b/2)/2, (Z_f + Z_b)/2));
+            createPhysicsWallWithEuler(
+                { x: Math.PI / 2 - taperAngle, y: 0, z: 0 },
+                new CANNON.Vec3(0, (H_f / 2 + H_b / 2) / 2, (Z_f + Z_b) / 2)
+            );
 
-            // Bottom
+            // Bottom wall
             createVisualWall([-W_f/2, -H_f/2, Z_f], [W_f/2, -H_f/2, Z_f], [W_b/2, -H_b/2, Z_b], [-W_b/2, -H_b/2, Z_b], WALL_OPACITY);
-            let bdy = (H_f - H_b)/2, bdz = Z_b - Z_f, blen = Math.sqrt(bdy*bdy + bdz*bdz);
-            createPhysicsWall(new CANNON.Vec3(0, -bdz/blen, bdy/blen), new CANNON.Vec3(0, (-H_f/2 - H_b/2)/2, (Z_f + Z_b)/2));
+            createPhysicsWallWithEuler(
+                { x: -Math.PI / 2 + taperAngle, y: 0, z: 0 },
+                new CANNON.Vec3(0, (-H_f / 2 - H_b / 2) / 2, (Z_f + Z_b) / 2)
+            );
 
-            // Back
-            const backMesh = new THREE.Mesh(new THREE.PlaneGeometry(W_b, H_b), new THREE.MeshStandardMaterial({ color: WALL_COLOR, side: THREE.DoubleSide, transparent: true, opacity: WALL_OPACITY }));
-            backMesh.position.set(0, 0, Z_b); scene.add(backMesh); wallMeshes.push(backMesh);
-            const backBody = new CANNON.Body({ mass: 0, material: wallMat }); backBody.addShape(new CANNON.Plane()); backBody.position.set(0, 0, Z_b); world.addBody(backBody); walls.push(backBody);
+            // Back wall (normal +Z)
+            const backMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(W_b, H_b),
+                new THREE.MeshStandardMaterial({ color: WALL_COLOR, side: THREE.DoubleSide, transparent: true, opacity: WALL_OPACITY })
+            );
+            backMesh.position.set(0, 0, Z_b);
+            scene.add(backMesh);
+            wallMeshes.push(backMesh);
+            createPhysicsWallWithEuler({ x: 0, y: 0, z: 0 }, new CANNON.Vec3(0, 0, Z_b));
 
-            // Front
-            const frontMesh = new THREE.Mesh(new THREE.PlaneGeometry(W_f, H_f), new THREE.MeshStandardMaterial({ color: WALL_COLOR, side: THREE.DoubleSide, transparent: true, opacity: FRONT_WALL_OPACITY }));
-            frontMesh.position.set(0, 0, Z_f); frontMesh.rotation.y = Math.PI; scene.add(frontMesh); wallMeshes.push(frontMesh);
-            const frontBody = new CANNON.Body({ mass: 0, material: wallMat }); frontBody.addShape(new CANNON.Plane()); frontBody.position.set(0, 0, Z_f); frontBody.quaternion.setFromEuler(0, Math.PI, 0); world.addBody(frontBody); walls.push(frontBody);
+            // Front wall (normal -Z)
+            const frontMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(W_f, H_f),
+                new THREE.MeshStandardMaterial({ color: WALL_COLOR, side: THREE.DoubleSide, transparent: true, opacity: FRONT_WALL_OPACITY })
+            );
+            frontMesh.position.set(0, 0, Z_f);
+            frontMesh.rotation.y = Math.PI;
+            scene.add(frontMesh);
+            wallMeshes.push(frontMesh);
+            createPhysicsWallWithEuler({ x: 0, y: Math.PI, z: 0 }, new CANNON.Vec3(0, 0, Z_f));
         }
         setupWalls();
 
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            setupWalls();
+        });
+
         // ==========================================
-        // 7. INTERACTIONS (Zero-Gravity Optimized)
+        // 7. INTERACTIONS
         // ==========================================
         let lastScroll = window.scrollY;
-        
+
         window.addEventListener('scroll', () => {
             const delta = window.scrollY - lastScroll;
             lastScroll = window.scrollY;
             if (Math.abs(delta) > 5) {
                 dices.forEach(d => {
-                    d.body.applyTorque(new CANNON.Vec3(delta * 0.5, delta * 0.5, delta * 0.5));
-                    d.body.applyForce(new CANNON.Vec3(0, -delta * 0.2, 0), d.body.position);
+                    d.impulseTimer = 0.25;
+                    d.body.applyTorque(new CANNON.Vec3(delta * 0.2, delta * 0.2, delta * 0.2));
+                    d.body.applyForce(new CANNON.Vec3(0, -delta * 0.15, 0), d.body.position);
                     d.body.applyImpulse(new CANNON.Vec3(
-                        (Math.random() - 0.5) * 0.5, 
-                        (Math.random() - 0.5) * 0.5, 
-                        (Math.random() - 0.5) * 0.5
+                        (Math.random() - 0.5) * 0.6,
+                        (Math.random() - 0.5) * 0.6,
+                        (Math.random() - 0.5) * 0.4
                     ), d.body.position);
                     d.body.wakeUp();
                 });
@@ -610,13 +645,14 @@
         }, { passive: true });
 
         window.addEventListener('wheel', (e) => {
-            const force = e.deltaY * 0.1;
+            const force = Math.max(-4, Math.min(4, e.deltaY * 0.03));
             dices.forEach(d => {
-                d.body.applyTorque(new CANNON.Vec3(force * 2.0, force * 2.0, force * 2.0));
+                d.impulseTimer = 0.25;
+                d.body.applyTorque(new CANNON.Vec3(force, force, force));
                 d.body.applyImpulse(new CANNON.Vec3(
-                    (Math.random() - 0.5) * 3, 
-                    (Math.random() - 0.5) * 3, 
-                    (Math.random() - 0.5) * 3
+                    (Math.random() - 0.5) * 1.2,
+                    (Math.random() - 0.5) * 1.2,
+                    (Math.random() - 0.5) * 0.8
                 ), d.body.position);
                 d.body.wakeUp();
             });
@@ -624,18 +660,17 @@
 
         window.addEventListener('click', () => {
             dices.forEach(d => {
+                d.impulseTimer = 0.35;
                 d.body.applyTorque(new CANNON.Vec3(
-                    (Math.random() - 0.5) * 15,
-                    (Math.random() - 0.5) * 15,
-                    (Math.random() - 0.5) * 15
+                    (Math.random() - 0.5) * 8,
+                    (Math.random() - 0.5) * 8,
+                    (Math.random() - 0.5) * 8
                 ));
-                
                 d.body.applyImpulse(new CANNON.Vec3(
-                    (Math.random() - 0.5) * 4, 
-                    (Math.random() - 0.5) * 4, 
-                    (Math.random() - 0.5) * 4
+                    (Math.random() - 0.5) * 2.5,
+                    (Math.random() - 0.5) * 2.5,
+                    (Math.random() - 0.5) * 1.5
                 ), d.body.position);
-                
                 d.body.wakeUp();
             });
         });
@@ -645,7 +680,7 @@
             if (e.touches.length === 2) {
                 const dx = e.touches[0].clientX - e.touches[1].clientX;
                 const dy = e.touches[0].clientY - e.touches[1].clientY;
-                lastTouchDistance = Math.sqrt(dx * dx + dy * dy);
+                lastTouchDistance = Math.hypot(dx, dy);
             }
         }, { passive: true });
 
@@ -653,21 +688,22 @@
             if (e.touches.length === 2) {
                 const dx = e.touches[0].clientX - e.touches[1].clientX;
                 const dy = e.touches[0].clientY - e.touches[1].clientY;
-                const currentDistance = Math.sqrt(dx * dx + dy * dy);
-                
+                const currentDistance = Math.hypot(dx, dy);
+
                 if (lastTouchDistance > 0) {
                     const zoomDelta = currentDistance - lastTouchDistance;
                     if (Math.abs(zoomDelta) > 5) {
                         dices.forEach(d => {
+                            d.impulseTimer = 0.3;
                             d.body.applyTorque(new CANNON.Vec3(
-                                zoomDelta * 1.5,
-                                zoomDelta * 1.5,
-                                zoomDelta * 1.5
+                                zoomDelta * 0.4,
+                                zoomDelta * 0.4,
+                                zoomDelta * 0.4
                             ));
                             d.body.applyImpulse(new CANNON.Vec3(
-                                (Math.random() - 1.5) * 15, 
-                                (Math.random() - 1.5) * 15, 
-                                (Math.random() - 1.5) * 15
+                                (Math.random() - 0.5) * 3,
+                                (Math.random() - 0.5) * 3,
+                                (Math.random() - 0.5) * 2
                             ), d.body.position);
                             d.body.wakeUp();
                         });
@@ -677,26 +713,25 @@
             }
         }, { passive: true });
 
-        window.addEventListener('touchend', () => { 
-            lastTouchDistance = 0; 
+        window.addEventListener('touchend', () => {
+            lastTouchDistance = 0;
         }, { passive: true });
 
         // ==========================================
         // 8. ANIMATION LOOP (Smooth Drift & Spin)
         // ==========================================
         const clock = new THREE.Clock();
-        const TARGET_DRIFT_SPEED = 2;  // Smooth floating speed (units/sec)
-        const DRIFT_SMOOTHING = 2;   // Lower = gentler, smoother velocity transitions
-        const TARGET_SPIN_SPEED = 1;  // Smooth Y-axis spin speed (rad/s)
-        const SPIN_SMOOTHING = 0.5;     // Smooth rotation transition
-        const WOBBLE_SPEED = 0.25;       // Slow, steady X/Z tilt speed
+        const TARGET_DRIFT_SPEED = 2;
+        const DRIFT_RATE = 3.0;
+        const TARGET_SPIN_SPEED = 1;
+        const SPIN_RATE = 1.5;
+        const WOBBLE_SPEED = 0.25;
 
         dices.forEach((d, idx) => {
             const dir = idx % 2 === 0 ? 1 : -1;
             const speedScale = 0.8 + (idx % 5) * 0.1;
             d.targetSpinY = dir * TARGET_SPIN_SPEED * speedScale;
 
-            // Pick a smooth initial drift direction per die instead of jittering every frame
             const angle = (idx / dices.length) * Math.PI * 2 + Math.random() * 0.5;
             const zDrift = (Math.random() - 0.5) * 0.5;
             d.targetVelocity = new CANNON.Vec3(
@@ -709,38 +744,47 @@
 
         function animate() {
             requestAnimationFrame(animate);
-            const delta = Math.min(clock.getDelta(), 0.1);
+            const delta = Math.min(clock.getDelta(), 0.05);
             const elapsed = clock.elapsedTime;
 
+            const driftAlpha = 1 - Math.exp(-DRIFT_RATE * delta);
+            const spinAlpha = 1 - Math.exp(-SPIN_RATE * delta);
+            const wobbleAlpha = 1 - Math.exp(-1.2 * delta);
+
             dices.forEach(d => {
-                if (isNaN(d.body.position.x)) {
-                    d.body.position.set(0, 5, 0);
+                if (
+                    Number.isNaN(d.body.position.x) ||
+                    Number.isNaN(d.body.position.y) ||
+                    Number.isNaN(d.body.position.z)
+                ) {
+                    d.body.position.set(0, 3, 0);
                     d.body.velocity.set(0, 0, 0);
                     d.body.angularVelocity.set(0, 0, 0);
                 }
 
                 d.body.wakeUp();
 
-                // Gentle, continuous wave offset so motion stays organic without sudden jerks
-                const waveX = Math.sin(elapsed * 0.6 + d.phase) * 0.35;
-                const waveY = Math.cos(elapsed * 0.5 + d.phase) * 0.35;
+                if (d.impulseTimer > 0) {
+                    d.impulseTimer = Math.max(0, d.impulseTimer - delta);
+                } else {
+                    const waveX = Math.sin(elapsed * 0.6 + d.phase) * 0.35;
+                    const waveY = Math.cos(elapsed * 0.5 + d.phase) * 0.35;
 
-                d.body.velocity.x = THREE.MathUtils.lerp(d.body.velocity.x, d.targetVelocity.x + waveX, DRIFT_SMOOTHING);
-                d.body.velocity.y = THREE.MathUtils.lerp(d.body.velocity.y, d.targetVelocity.y + waveY, DRIFT_SMOOTHING);
-                d.body.velocity.z = THREE.MathUtils.lerp(d.body.velocity.z, d.targetVelocity.z, DRIFT_SMOOTHING);
+                    d.body.velocity.x = THREE.MathUtils.lerp(d.body.velocity.x, d.targetVelocity.x + waveX, driftAlpha);
+                    d.body.velocity.y = THREE.MathUtils.lerp(d.body.velocity.y, d.targetVelocity.y + waveY, driftAlpha);
+                    d.body.velocity.z = THREE.MathUtils.lerp(d.body.velocity.z, d.targetVelocity.z, driftAlpha);
 
-                // Smoothly ease Y-axis spin
-                d.body.angularVelocity.y = THREE.MathUtils.lerp(
-                    d.body.angularVelocity.y,
-                    d.targetSpinY,
-                    SPIN_SMOOTHING
-                );
+                    d.body.angularVelocity.y = THREE.MathUtils.lerp(
+                        d.body.angularVelocity.y,
+                        d.targetSpinY,
+                        spinAlpha
+                    );
 
-                // Smooth, slow X/Z tilt instead of random torque jitter
-                const desiredTiltX = Math.sin(elapsed * 0.4 + d.phase) * WOBBLE_SPEED;
-                const desiredTiltZ = Math.cos(elapsed * 0.35 + d.phase) * WOBBLE_SPEED;
-                d.body.angularVelocity.x = THREE.MathUtils.lerp(d.body.angularVelocity.x, desiredTiltX, 0.03);
-                d.body.angularVelocity.z = THREE.MathUtils.lerp(d.body.angularVelocity.z, desiredTiltZ, 0.03);
+                    const desiredTiltX = Math.sin(elapsed * 0.4 + d.phase) * WOBBLE_SPEED;
+                    const desiredTiltZ = Math.cos(elapsed * 0.35 + d.phase) * WOBBLE_SPEED;
+                    d.body.angularVelocity.x = THREE.MathUtils.lerp(d.body.angularVelocity.x, desiredTiltX, wobbleAlpha);
+                    d.body.angularVelocity.z = THREE.MathUtils.lerp(d.body.angularVelocity.z, desiredTiltZ, wobbleAlpha);
+                }
             });
 
             world.step(1 / 60, delta, 3);
